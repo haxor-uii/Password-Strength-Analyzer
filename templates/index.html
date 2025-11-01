@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Strength Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Password Strength Analyzer <span class="info-icon" id="info-icon">ⓘ</span></h1>
+
+        <div class="tooltip" id="tooltip">
+            <strong>Password Security Tips:</strong>
+            <ul>
+                <li>Use at least 12 characters</li>
+                <li>Combine uppercase, lowercase, numbers, and symbols</li>
+                <li>Avoid common words and patterns</li>
+                <li>Never reuse passwords across sites</li>
+                <li>Use a password manager</li>
+                <li>Change passwords if breached</li>
+            </ul>
+        </div>
+
+        <div class="input-section">
+            <label for="password-input">Password to Test</label>
+            <div class="input-wrapper">
+                <input type="password" id="password-input" placeholder="Enter password">
+                <button id="toggle-visibility" class="toggle-btn">👁</button>
+            </div>
+            <div class="strength-bar-container">
+                <div class="strength-bar-fill" id="strength-bar"></div>
+            </div>
+        </div>
+
+        <div class="results-section">
+            <div class="result-item">
+                <strong>Strength:</strong> <span id="strength-score">-</span> <span id="strength-category"></span>
+            </div>
+
+            <div class="result-item">
+                <strong>Breach Check:</strong> <span id="breach-status">Not checked yet</span>
+            </div>
+
+            <div class="checklist">
+                <div class="check-item" id="check-length">☐ Minimum 8 characters</div>
+                <div class="check-item" id="check-uppercase">☐ Contains uppercase letter</div>
+                <div class="check-item" id="check-lowercase">☐ Contains lowercase letter</div>
+                <div class="check-item" id="check-number">☐ Contains number</div>
+                <div class="check-item" id="check-special">☐ Contains special character</div>
+            </div>
+        </div>
+
+        <button id="check-breach-btn" class="btn" disabled>Check for Breaches</button>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
