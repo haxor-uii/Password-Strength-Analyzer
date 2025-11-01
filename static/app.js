@@ -1,4 +1,7 @@
-// DOM Element References
+// ===== INITIALIZATION =====
+const COMMON_PASSWORDS = ['password', '123456', 'password123', 'admin', 'letmein', '123123', 'qwerty', 'abc123', 'monkey', 'dragon'];
+
+// DOM Elements
 const passwordInput = document.getElementById('password-input');
 const toggleBtn = document.getElementById('toggle-visibility');
 const strengthBar = document.getElementById('strength-bar');
@@ -6,162 +9,384 @@ const strengthScore = document.getElementById('strength-score');
 const strengthCategory = document.getElementById('strength-category');
 const breachStatus = document.getElementById('breach-status');
 const checkBreachBtn = document.getElementById('check-breach-btn');
-const checkLength = document.getElementById('check-length');
-const checkUppercase = document.getElementById('check-uppercase');
-const checkLowercase = document.getElementById('check-lowercase');
-const checkNumber = document.getElementById('check-number');
-const checkSpecial = document.getElementById('check-special');
+const charCount = document.getElementById('char-count');
+const entropyScore = document.getElementById('entropy-score');
 const infoIcon = document.getElementById('info-icon');
 const tooltip = document.getElementById('tooltip');
+const themeBtn = document.getElementById('theme-btn');
+const soundBtn = document.getElementById('sound-btn');
+const clearHistoryBtn = document.getElementById('clear-history-btn');
+const generateBtn = document.getElementById('generate-btn');
+const generateNewBtn = document.getElementById('generate-new-btn');
+const exportBtn = document.getElementById('export-btn');
+const copyBtn = document.getElementById('copy-btn');
+const generatedPasswordInput = document.getElementById('generated-password');
+const genLength = document.getElementById('gen-length');
+const lengthDisplay = document.getElementById('length-display');
+const genUppercase = document.getElementById('gen-uppercase');
+const genLowercase = document.getElementById('gen-lowercase');
+const genNumbers = document.getElementById('gen-numbers');
+const genSpecial = document.getElementById('gen-special');
+const smartTips = document.getElementById('smart-tips');
+const historyList = document.getElementById('history-list');
+const checkItems = {
+    length: document.getElementById('check-length'),
+    uppercase: document.getElementById('check-uppercase'),
+    lowercase: document.getElementById('check-lowercase'),
+    number: document.getElementById('check-number'),
+    special: document.getElementById('check-special')
+};
+const patternItems = {
+    sequential: document.getElementById('pattern-sequential'),
+    repeated: document.getElementById('pattern-repeated'),
+    common: document.getElementById('pattern-common')
+};
+const meters = {
+    length: document.getElementById('length-meter'),
+    complexity: document.getElementById('complexity-meter'),
+    pattern: document.getElementById('pattern-meter')
+};
+const notificationSound = document.getElementById('notification-sound');
 
-// Function: Calculate password strength
+// State
+let soundEnabled = true;
+let currentTheme = localStorage.getItem('theme') || 'light';
+
+// ===== THEME MANAGEMENT =====
+function initTheme() {
+    document.documentElement.setAttribute('data-theme', currentTheme);
+    updateThemeIcon();
+}
+
+function toggleTheme() {
+    currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+    localStorage.setItem('theme', currentTheme);
+    document.documentElement.setAttribute('data-theme', currentTheme);
+    updateThemeIcon();
+    playSound();
+}
+
+function updateThemeIcon() {
+    themeBtn.textContent = currentTheme === 'light' ? '🌙' : '☀️';
+}
+
+// ===== SOUND MANAGEMENT =====
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    soundBtn.classList.toggle('active');
+    localStorage.setItem('soundEnabled', soundEnabled);
+    playSound();
+}
+
+function playSound() {
+    if (soundEnabled && notificationSound) {
+        notificationSound.currentTime = 0;
+        notificationSound.play().catch(() => {});
+    }
+}
+
+// ===== ENTROPY CALCULATION =====
+function calculateEntropy(password) {
+    let charsetSize = 0;
+    if (/[a-z]/.test(password)) charsetSize += 26;
+    if (/[A-Z]/.test(password)) charsetSize += 26;
+    if (/[0-9]/.test(password)) charsetSize += 10;
+    if (/[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(password)) charsetSize += 32;
+
+    const entropy = password.length * Math.log2(charsetSize || 1);
+    return Math.round(entropy);
+}
+
+// ===== PATTERN DETECTION =====
+function detectPatterns(password) {
+    const patterns = {
+        sequential: false,
+        repeated: false,
+        common: false
+    };
+
+    // Check for sequential characters
+    for (let i = 0; i < password.length - 2; i++) {
+        const char1 = password.charCodeAt(i);
+        const char2 = password.charCodeAt(i + 1);
+        const char3 = password.charCodeAt(i + 2);
+        if (char2 === char1 + 1 && char3 === char2 + 1) {
+            patterns.sequential = true;
+            break;
+        }
+    }
+
+    // Check for repeated characters
+    for (let i = 0; i < password.length - 2; i++) {
+        if (password[i] === password[i + 1] && password[i + 1] === password[i + 2]) {
+            patterns.repeated = true;
+            break;
+        }
+    }
+
+    // Check for common passwords
+    const lowerPassword = password.toLowerCase();
+    if (COMMON_PASSWORDS.some(common => lowerPassword.includes(common))) {
+        patterns.common = true;
+    }
+
+    return patterns;
+}
+
+// ===== STRENGTH CALCULATION =====
 function calculateStrength(password) {
     let score = 0;
 
-    // Check length
     if (password.length < 8) {
         score += 0;
-    } else if (password.length >= 8 && password.length <= 11) {
+    } else if (password.length <= 11) {
         score += 15;
-    } else if (password.length >= 12 && password.length <= 15) {
+    } else if (password.length <= 15) {
         score += 22;
-    } else if (password.length >= 16) {
+    } else {
         score += 30;
     }
 
-    // Check uppercase
-    if (/[A-Z]/.test(password)) {
-        score += 17.5;
-    }
+    if (/[A-Z]/.test(password)) score += 17.5;
+    if (/[a-z]/.test(password)) score += 17.5;
+    if (/[0-9]/.test(password)) score += 17.5;
+    if (/[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(password)) score += 17.5;
 
-    // Check lowercase
-    if (/[a-z]/.test(password)) {
-        score += 17.5;
-    }
-
-    // Check numbers
-    if (/[0-9]/.test(password)) {
-        score += 17.5;
-    }
-
-    // Check special characters
-    if (/[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(password)) {
-        score += 17.5;
-    }
-
-    // Determine category
     let category;
-    if (score >= 0 && score <= 25) {
-        category = "Weak";
-    } else if (score >= 26 && score <= 50) {
-        category = "Medium";
-    } else if (score >= 51 && score <= 75) {
-        category = "Strong";
-    } else if (score >= 76 && score <= 100) {
-        category = "Very Strong";
-    }
+    if (score <= 25) category = "Weak";
+    else if (score <= 50) category = "Medium";
+    else if (score <= 75) category = "Strong";
+    else category = "Very Strong";
 
-    return { score, category };
+    return { score: Math.round(score), category };
 }
 
-// Function: Update checklist visual states
+// ===== SMART TIPS GENERATION =====
+function generateSmartTips(password, strength, patterns) {
+    const tips = [];
+
+    if (password.length < 12) {
+        tips.push('💡 Try using at least 12 characters for better security');
+    }
+    if (!/ [A-Z]/.test(password)) {
+        tips.push('💡 Add uppercase letters (A-Z) for more complexity');
+    }
+    if (!/ [a-z]/.test(password)) {
+        tips.push('💡 Add lowercase letters (a-z) to strengthen the password');
+    }
+    if (!/[0-9]/.test(password)) {
+        tips.push('💡 Include numbers (0-9) to improve strength');
+    }
+    if (!/[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(password)) {
+        tips.push('💡 Use special characters (!@#$%^&*) for maximum security');
+    }
+    if (patterns.sequential) {
+        tips.push('⚠️ Avoid sequential characters (like abc or 123)');
+    }
+    if (patterns.repeated) {
+        tips.push('⚠️ Avoid repeating characters (like aaa or 111)');
+    }
+    if (patterns.common) {
+        tips.push('⚠️ This password contains common words - make it more unique');
+    }
+
+    return tips.slice(0, 3);
+}
+
+// ===== UI UPDATE FUNCTIONS =====
 function updateChecklist(password) {
-    // Check length
-    if (password.length >= 8) {
-        checkLength.classList.add('checked');
-        checkLength.textContent = '☑ Minimum 8 characters';
-    } else {
-        checkLength.classList.remove('checked');
-        checkLength.textContent = '☐ Minimum 8 characters';
-    }
+    checkItems.length.classList.toggle('checked', password.length >= 8);
+    checkItems.length.textContent = `${password.length >= 8 ? '☑' : '☐'} Min 8 chars`;
 
-    // Check uppercase
-    if (/[A-Z]/.test(password)) {
-        checkUppercase.classList.add('checked');
-        checkUppercase.textContent = '☑ Contains uppercase letter';
-    } else {
-        checkUppercase.classList.remove('checked');
-        checkUppercase.textContent = '☐ Contains uppercase letter';
-    }
+    checkItems.uppercase.classList.toggle('checked', /[A-Z]/.test(password));
+    checkItems.uppercase.textContent = `${/[A-Z]/.test(password) ? '☑' : '☐'} Uppercase (A-Z)`;
 
-    // Check lowercase
-    if (/[a-z]/.test(password)) {
-        checkLowercase.classList.add('checked');
-        checkLowercase.textContent = '☑ Contains lowercase letter';
-    } else {
-        checkLowercase.classList.remove('checked');
-        checkLowercase.textContent = '☐ Contains lowercase letter';
-    }
+    checkItems.lowercase.classList.toggle('checked', /[a-z]/.test(password));
+    checkItems.lowercase.textContent = `${/[a-z]/.test(password) ? '☑' : '☐'} Lowercase (a-z)`;
 
-    // Check number
-    if (/[0-9]/.test(password)) {
-        checkNumber.classList.add('checked');
-        checkNumber.textContent = '☑ Contains number';
-    } else {
-        checkNumber.classList.remove('checked');
-        checkNumber.textContent = '☐ Contains number';
-    }
+    checkItems.number.classList.toggle('checked', /[0-9]/.test(password));
+    checkItems.number.textContent = `${/[0-9]/.test(password) ? '☑' : '☐'} Numbers (0-9)`;
 
-    // Check special
-    if (/[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(password)) {
-        checkSpecial.classList.add('checked');
-        checkSpecial.textContent = '☑ Contains special character';
-    } else {
-        checkSpecial.classList.remove('checked');
-        checkSpecial.textContent = '☐ Contains special character';
-    }
+    checkItems.special.classList.toggle('checked', /[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(password));
+    checkItems.special.textContent = `${/[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(password) ? '☑' : '☐'} Special (!@#$)`;
 }
 
-// Function: Update strength bar
+function updatePatterns(patterns) {
+    patternItems.sequential.className = `pattern ${patterns.sequential ? 'error' : 'success'}`;
+    patternItems.sequential.textContent = `${patterns.sequential ? '✗' : '✓'} ${patterns.sequential ? 'Has' : 'No'} sequential chars`;
+
+    patternItems.repeated.className = `pattern ${patterns.repeated ? 'error' : 'success'}`;
+    patternItems.repeated.textContent = `${patterns.repeated ? '✗' : '✓'} ${patterns.repeated ? 'Has' : 'No'} repeated chars`;
+
+    patternItems.common.className = `pattern ${patterns.common ? 'error' : 'success'}`;
+    patternItems.common.textContent = `${patterns.common ? '✗' : '✓'} ${patterns.common ? 'Uses' : 'Avoids'} common words`;
+}
+
+function updateSmartTips(tips) {
+    smartTips.innerHTML = tips.length > 0
+        ? tips.map(tip => `<p class="tip">${tip}</p>`).join('')
+        : '<p class="tip-placeholder">✓ Password looks great!</p>';
+}
+
 function updateStrengthBar(score, category) {
-    // Set width
     strengthBar.style.width = `${score}%`;
-
-    // Remove all category classes
-    strengthBar.classList.remove('weak', 'medium', 'strong', 'very-strong');
-
-    // Add appropriate class
-    if (category === "Weak") {
-        strengthBar.classList.add('weak');
-    } else if (category === "Medium") {
-        strengthBar.classList.add('medium');
-    } else if (category === "Strong") {
-        strengthBar.classList.add('strong');
-    } else if (category === "Very Strong") {
-        strengthBar.classList.add('very-strong');
-    }
-
-    // Update score display
+    strengthBar.className = `strength-bar-fill ${category.toLowerCase().replace(' ', '-')}`;
     strengthScore.textContent = `${score}/100`;
     strengthCategory.textContent = `(${category})`;
+    strengthScore.style.color = getColorForCategory(category);
+}
 
-    // Apply color to score
-    if (score >= 0 && score <= 25) {
-        strengthScore.style.color = '#e74c3c';
-    } else if (score >= 26 && score <= 50) {
-        strengthScore.style.color = '#f39c12';
-    } else if (score >= 51 && score <= 75) {
-        strengthScore.style.color = '#f1c40f';
-    } else if (score >= 76 && score <= 100) {
-        strengthScore.style.color = '#27ae60';
+function getColorForCategory(category) {
+    const colors = {
+        'Weak': '#ef4444',
+        'Medium': '#f59e0b',
+        'Strong': '#06b6d4',
+        'Very Strong': '#10b981'
+    };
+    return colors[category] || '#6366f1';
+}
+
+function updateMeters(password, patterns) {
+    const lengthMeter = password.length / 16;
+    const complexityMeter = (
+        (/[A-Z]/.test(password) ? 0.25 : 0) +
+        (/[a-z]/.test(password) ? 0.25 : 0) +
+        (/[0-9]/.test(password) ? 0.25 : 0) +
+        (/[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(password) ? 0.25 : 0)
+    );
+    const patternMeter = (
+        (!patterns.sequential ? 0.33 : 0) +
+        (!patterns.repeated ? 0.33 : 0) +
+        (!patterns.common ? 0.34 : 0)
+    );
+
+    meters.length.style.setProperty('--width', `${Math.min(lengthMeter * 100, 100)}%`);
+    meters.complexity.style.setProperty('--width', `${complexityMeter * 100}%`);
+    meters.pattern.style.setProperty('--width', `${patternMeter * 100}%`);
+}
+
+// ===== PASSWORD GENERATOR =====
+function generatePassword() {
+    const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const lowercase = 'abcdefghijklmnopqrstuvwxyz';
+    const numbers = '0123456789';
+    const special = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+    let chars = '';
+    if (genUppercase.checked) chars += uppercase;
+    if (genLowercase.checked) chars += lowercase;
+    if (genNumbers.checked) chars += numbers;
+    if (genSpecial.checked) chars += special;
+
+    if (chars === '') {
+        alert('Select at least one character type');
+        return;
+    }
+
+    const length = parseInt(genLength.value);
+    let password = '';
+    for (let i = 0; i < length; i++) {
+        password += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+
+    generatedPasswordInput.value = password;
+    playSound();
+}
+
+// ===== COPY TO CLIPBOARD =====
+function copyToClipboard() {
+    if (generatedPasswordInput.value) {
+        navigator.clipboard.writeText(generatedPasswordInput.value).then(() => {
+            copyBtn.textContent = '✓';
+            setTimeout(() => { copyBtn.textContent = '📋'; }, 1500);
+            playSound();
+        });
     }
 }
 
-// Function: Format number with commas
-function formatNumber(num) {
-    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+// ===== PASSWORD HISTORY =====
+function addToHistory(password, strength, breach) {
+    let history = JSON.parse(localStorage.getItem('passwordHistory')) || [];
+    history.unshift({
+        password: password.substring(0, 10) + '...',
+        strength: strength.category,
+        breach: breach || 'Not checked',
+        timestamp: new Date().toLocaleTimeString()
+    });
+    history = history.slice(0, 10);
+    localStorage.setItem('passwordHistory', JSON.stringify(history));
+    updateHistoryDisplay();
 }
 
-// Function: Check breach with retry
+function updateHistoryDisplay() {
+    const history = JSON.parse(localStorage.getItem('passwordHistory')) || [];
+    historyList.innerHTML = history.length === 0
+        ? '<p class="empty-message">No history yet. Check a password to see it here!</p>'
+        : history.map(item => `
+            <div class="history-item">
+                <span>${item.password}</span>
+                <span class="history-item-strength">${item.strength}</span>
+                <span class="history-item-breach ${item.breach.toLowerCase()}">${item.breach}</span>
+            </div>
+        `).join('');
+}
+
+// ===== EXPORT REPORT =====
+function exportReport() {
+    const password = passwordInput.value;
+    if (!password) {
+        alert('Please enter a password first');
+        return;
+    }
+
+    const strength = calculateStrength(password);
+    const entropy = calculateEntropy(password);
+    const patterns = detectPatterns(password);
+
+    const report = `
+PASSWORD STRENGTH ANALYZER REPORT
+==================================
+Generated: ${new Date().toLocaleString()}
+
+PASSWORD ANALYSIS:
+- Length: ${password.length} characters
+- Strength Score: ${strength.score}/100 (${strength.category})
+- Entropy: ${entropy} bits
+- Character Complexity: ${
+        [/[A-Z]/.test(password) ? 'Uppercase' : '',
+         /[a-z]/.test(password) ? 'Lowercase' : '',
+         /[0-9]/.test(password) ? 'Numbers' : '',
+         /[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(password) ? 'Symbols' : '']
+            .filter(x => x).join(', ')
+    }
+
+PATTERN ANALYSIS:
+- Sequential Characters: ${patterns.sequential ? 'Detected' : 'None'}
+- Repeated Characters: ${patterns.repeated ? 'Detected' : 'None'}
+- Common Words: ${patterns.common ? 'Detected' : 'None'}
+
+RECOMMENDATIONS:
+${generateSmartTips(password, strength, patterns).map(tip => `- ${tip}`).join('\n')}
+
+==================================
+Note: This report contains sensitive information. Keep it secure.
+    `;
+
+    const blob = new Blob([report], { type: 'text/plain' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `password-report-${Date.now()}.txt`;
+    a.click();
+    window.URL.revokeObjectURL(url);
+    playSound();
+}
+
+// ===== BREACH CHECK =====
 async function checkBreachWithRetry(password, attempt = 1) {
-    // Set button to loading state
     checkBreachBtn.disabled = true;
-    checkBreachBtn.textContent = "Checking...";
     checkBreachBtn.classList.add('loading');
-
-    if (attempt > 1) {
-        breachStatus.innerHTML = "Still checking...";
-    }
+    breachStatus.textContent = attempt > 1 ? 'Still checking...' : 'Checking...';
 
     try {
         const response = await fetch('/api/check-breach', {
@@ -172,96 +397,108 @@ async function checkBreachWithRetry(password, attempt = 1) {
 
         const data = await response.json();
 
-        // Handle success responses
         if (data.status === "safe") {
-            breachStatus.innerHTML = '<span class="safe">✓ Safe - Not found in breaches</span>';
+            breachStatus.innerHTML = '<span class="status-text safe">✓ Safe - Not found in breaches</span>';
+            addToHistory(password, calculateStrength(password), 'Safe');
+            playSound();
         } else if (data.status === "compromised") {
-            const formattedCount = formatNumber(data.occurrences);
-            breachStatus.innerHTML = `<span class="compromised">⚠ Compromised - Found in ${formattedCount} breaches<br>Do not use this password. Choose a different one immediately.</span>`;
-        } else if (data.error && data.retry) {
-            // Handle retry scenarios
-            if (attempt < 3) {
-                const delay = Math.pow(2, attempt) * 1000; // 2, 4 seconds
-                setTimeout(() => {
-                    checkBreachWithRetry(password, attempt + 1);
-                }, delay);
-                return; // Don't re-enable button yet
-            } else {
-                breachStatus.innerHTML = '<span class="error">✗ Service temporarily unavailable. Please try again later.</span>';
-            }
-        } else if (data.error) {
-            breachStatus.innerHTML = `<span class="error">✗ ${data.error}</span>`;
+            const count = data.occurrences.toLocaleString();
+            breachStatus.innerHTML = `<span class="status-text compromised">⚠ Compromised - Found in ${count} breaches<br>Do not use this password. Choose a different one immediately.</span>`;
+            addToHistory(password, calculateStrength(password), 'Compromised');
+            playSound();
+        } else if (data.error && data.retry && attempt < 3) {
+            const delay = Math.pow(2, attempt) * 1000;
+            setTimeout(() => checkBreachWithRetry(password, attempt + 1), delay);
+            return;
+        } else {
+            breachStatus.innerHTML = `<span class="status-text error">✗ ${data.error || 'Service temporarily unavailable'}</span>`;
         }
     } catch (error) {
-        // Handle network errors
         if (attempt < 3) {
             const delay = Math.pow(2, attempt) * 1000;
-            setTimeout(() => {
-                checkBreachWithRetry(password, attempt + 1);
-            }, delay);
-            return; // Don't re-enable button yet
+            setTimeout(() => checkBreachWithRetry(password, attempt + 1), delay);
+            return;
         } else {
-            breachStatus.innerHTML = '<span class="error">✗ Unable to connect. Check your internet connection.</span>';
+            breachStatus.innerHTML = '<span class="status-text error">✗ Unable to connect. Check your internet connection.</span>';
         }
     } finally {
-        // Only re-enable if this is the final attempt or successful
-        if (attempt >= 3 || breachStatus.innerHTML.includes('Safe') || breachStatus.innerHTML.includes('Compromised')) {
+        if (attempt >= 3 || !breachStatus.textContent.includes('Checking')) {
             checkBreachBtn.disabled = false;
-            checkBreachBtn.textContent = "Check Again";
             checkBreachBtn.classList.remove('loading');
+            checkBreachBtn.textContent = '🔍 Check Again';
         }
     }
 }
 
-// Event Listener: Password input
+// ===== EVENT LISTENERS =====
 passwordInput.addEventListener('input', () => {
     const password = passwordInput.value;
+    const strength = calculateStrength(password);
+    const patterns = detectPatterns(password);
+    const entropy = calculateEntropy(password);
+    const tips = generateSmartTips(password, strength, patterns);
 
-    // Calculate and update strength
-    const result = calculateStrength(password);
+    charCount.textContent = password.length;
+    entropyScore.textContent = entropy;
     updateChecklist(password);
-    updateStrengthBar(result.score, result.category);
+    updatePatterns(patterns);
+    updateStrengthBar(strength.score, strength.category);
+    updateMeters(password, patterns);
+    updateSmartTips(tips);
 
-    // Enable/disable breach check button
-    if (password.length > 0) {
-        checkBreachBtn.disabled = false;
-    } else {
-        checkBreachBtn.disabled = true;
-    }
-
-    // Reset breach status
-    breachStatus.textContent = "Not checked yet";
+    checkBreachBtn.disabled = password.length === 0;
+    breachStatus.textContent = 'Not checked yet';
 });
 
-// Event Listener: Toggle password visibility
 toggleBtn.addEventListener('click', () => {
-    if (passwordInput.type === 'password') {
-        passwordInput.type = 'text';
-        toggleBtn.textContent = '👁‍🗨';
-    } else {
-        passwordInput.type = 'password';
-        toggleBtn.textContent = '👁';
-    }
+    passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+    toggleBtn.textContent = passwordInput.type === 'password' ? '👁' : '👁‍🗨';
 });
 
-// Event Listener: Check for breaches button
 checkBreachBtn.addEventListener('click', () => {
     const password = passwordInput.value;
-
-    if (!password || password === '') {
-        breachStatus.innerHTML = '<span class="error">✗ Please enter a password to check</span>';
+    if (!password) {
+        breachStatus.innerHTML = '<span class="status-text error">✗ Please enter a password to check</span>';
         return;
     }
-
     checkBreachWithRetry(password, 1);
 });
 
-// Event Listener: Info icon hover (show tooltip)
-infoIcon.addEventListener('mouseenter', () => {
-    tooltip.classList.add('visible');
+infoIcon.addEventListener('mouseenter', () => tooltip.classList.add('visible'));
+infoIcon.addEventListener('mouseleave', () => tooltip.classList.remove('visible'));
+
+themeBtn.addEventListener('click', toggleTheme);
+soundBtn.addEventListener('click', toggleSound);
+clearHistoryBtn.addEventListener('click', () => {
+    if (confirm('Clear all history?')) {
+        localStorage.removeItem('passwordHistory');
+        updateHistoryDisplay();
+        playSound();
+    }
 });
 
-// Event Listener: Info icon mouse leave (hide tooltip)
-infoIcon.addEventListener('mouseleave', () => {
-    tooltip.classList.remove('visible');
+generateNewBtn.addEventListener('click', generatePassword);
+copyBtn.addEventListener('click', copyToClipboard);
+exportBtn.addEventListener('click', exportReport);
+generateBtn.addEventListener('click', generatePassword);
+
+genLength.addEventListener('input', () => {
+    lengthDisplay.textContent = genLength.value;
 });
+
+// ===== KEYBOARD SHORTCUTS =====
+document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === 'g') {
+        e.preventDefault();
+        generatePassword();
+    }
+    if (e.key === 'Enter' && document.activeElement === passwordInput) {
+        if (!checkBreachBtn.disabled) checkBreachBtn.click();
+    }
+});
+
+// ===== INITIALIZATION =====
+initTheme();
+soundEnabled = localStorage.getItem('soundEnabled') !== 'false';
+if (soundEnabled) soundBtn.classList.add('active');
+updateHistoryDisplay();
