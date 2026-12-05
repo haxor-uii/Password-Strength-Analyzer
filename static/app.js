@@ -1,7 +1,5 @@
-// ===== INITIALIZATION =====
 const COMMON_PASSWORDS = ['password', '123456', 'password123', 'admin', 'letmein', '123123', 'qwerty', 'abc123', 'monkey', 'dragon'];
 
-// DOM Elements
 const passwordInput = document.getElementById('password-input');
 const toggleBtn = document.getElementById('toggle-visibility');
 const strengthBar = document.getElementById('strength-bar');
@@ -48,11 +46,9 @@ const meters = {
 };
 const notificationSound = document.getElementById('notification-sound');
 
-// State
 let soundEnabled = true;
 let currentTheme = localStorage.getItem('theme') || 'light';
 
-// ===== THEME MANAGEMENT =====
 function initTheme() {
     document.documentElement.setAttribute('data-theme', currentTheme);
     updateThemeIcon();
@@ -70,7 +66,6 @@ function updateThemeIcon() {
     themeBtn.textContent = currentTheme === 'light' ? '🌙' : '☀️';
 }
 
-// ===== SOUND MANAGEMENT =====
 function toggleSound() {
     soundEnabled = !soundEnabled;
     soundBtn.classList.toggle('active');
@@ -85,7 +80,6 @@ function playSound() {
     }
 }
 
-// ===== ENTROPY CALCULATION =====
 function calculateEntropy(password) {
     let charsetSize = 0;
     if (/[a-z]/.test(password)) charsetSize += 26;
@@ -97,7 +91,6 @@ function calculateEntropy(password) {
     return Math.round(entropy);
 }
 
-// ===== PATTERN DETECTION =====
 function detectPatterns(password) {
     const patterns = {
         sequential: false,
@@ -105,7 +98,6 @@ function detectPatterns(password) {
         common: false
     };
 
-    // Check for sequential characters
     for (let i = 0; i < password.length - 2; i++) {
         const char1 = password.charCodeAt(i);
         const char2 = password.charCodeAt(i + 1);
@@ -116,7 +108,6 @@ function detectPatterns(password) {
         }
     }
 
-    // Check for repeated characters
     for (let i = 0; i < password.length - 2; i++) {
         if (password[i] === password[i + 1] && password[i + 1] === password[i + 2]) {
             patterns.repeated = true;
@@ -124,7 +115,6 @@ function detectPatterns(password) {
         }
     }
 
-    // Check for common passwords
     const lowerPassword = password.toLowerCase();
     if (COMMON_PASSWORDS.some(common => lowerPassword.includes(common))) {
         patterns.common = true;
@@ -133,7 +123,6 @@ function detectPatterns(password) {
     return patterns;
 }
 
-// ===== STRENGTH CALCULATION =====
 function calculateStrength(password) {
     let score = 0;
 
@@ -161,7 +150,6 @@ function calculateStrength(password) {
     return { score: Math.round(score), category };
 }
 
-// ===== SMART TIPS GENERATION =====
 function generateSmartTips(password, strength, patterns) {
     const tips = [];
 
@@ -193,7 +181,6 @@ function generateSmartTips(password, strength, patterns) {
     return tips.slice(0, 3);
 }
 
-// ===== UI UPDATE FUNCTIONS =====
 function updateChecklist(password) {
     checkItems.length.classList.toggle('checked', password.length >= 8);
     checkItems.length.textContent = `${password.length >= 8 ? '☑' : '☐'} Min 8 chars`;
@@ -265,7 +252,6 @@ function updateMeters(password, patterns) {
     meters.pattern.style.setProperty('--width', `${patternMeter * 100}%`);
 }
 
-// ===== PASSWORD GENERATOR =====
 function generatePassword() {
     const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     const lowercase = 'abcdefghijklmnopqrstuvwxyz';
@@ -293,7 +279,6 @@ function generatePassword() {
     playSound();
 }
 
-// ===== COPY TO CLIPBOARD =====
 function copyToClipboard() {
     if (generatedPasswordInput.value) {
         navigator.clipboard.writeText(generatedPasswordInput.value).then(() => {
@@ -304,7 +289,6 @@ function copyToClipboard() {
     }
 }
 
-// ===== PASSWORD HISTORY =====
 function addToHistory(password, strength, breach) {
     let history = JSON.parse(localStorage.getItem('passwordHistory')) || [];
     history.unshift({
@@ -331,7 +315,6 @@ function updateHistoryDisplay() {
         `).join('');
 }
 
-// ===== EXPORT REPORT =====
 function exportReport() {
     const password = passwordInput.value;
     if (!password) {
@@ -382,7 +365,6 @@ Note: This report contains sensitive information. Keep it secure.
     playSound();
 }
 
-// ===== BREACH CHECK =====
 async function checkBreachWithRetry(password, attempt = 1) {
     checkBreachBtn.disabled = true;
     checkBreachBtn.classList.add('loading');
@@ -430,7 +412,6 @@ async function checkBreachWithRetry(password, attempt = 1) {
     }
 }
 
-// ===== EVENT LISTENERS =====
 passwordInput.addEventListener('input', () => {
     const password = passwordInput.value;
     const strength = calculateStrength(password);
@@ -486,7 +467,6 @@ genLength.addEventListener('input', () => {
     lengthDisplay.textContent = genLength.value;
 });
 
-// ===== KEYBOARD SHORTCUTS =====
 document.addEventListener('keydown', (e) => {
     if (e.ctrlKey && e.key === 'g') {
         e.preventDefault();
@@ -497,7 +477,6 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-// ===== INITIALIZATION =====
 initTheme();
 soundEnabled = localStorage.getItem('soundEnabled') !== 'false';
 if (soundEnabled) soundBtn.classList.add('active');

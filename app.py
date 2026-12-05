@@ -15,7 +15,6 @@ def index():
 
 @app.route('/api/check-breach', methods=['POST'])
 def check_breach():
-    # Extract and validate password
     data = request.get_json()
 
     if not data or 'password' not in data:
@@ -29,19 +28,15 @@ def check_breach():
     if len(password) > 256:
         return jsonify({"error": "Password too long"}), 400
 
-    # Hash the password
     sha1_hash = hashlib.sha1(password.encode('utf-8')).hexdigest().upper()
 
-    # Prepare for k-anonymity check
     prefix = sha1_hash[:5]
     suffix = sha1_hash[5:]
 
-    # Call HIBP API
     try:
         url = f"https://api.pwnedpasswords.com/range/{prefix}"
         response = requests.get(url, timeout=10)
 
-        # Handle HIBP API errors
         if response.status_code == 429:
             retry_after = response.headers.get('Retry-After', 2)
             return jsonify({
@@ -59,7 +54,6 @@ def check_breach():
 
         response.raise_for_status()
 
-        # Parse HIBP response
         lines = response.text.strip().split('\n')
 
         for line in lines:
@@ -67,7 +61,6 @@ def check_breach():
             if len(parts) == 2:
                 hash_suffix, count = parts
                 if hash_suffix.upper() == suffix:
-                    # Password is compromised
                     return jsonify({
                         "status": "compromised",
                         "message": "Warning! This password has been exposed in data breaches.",
@@ -75,7 +68,6 @@ def check_breach():
                         "recommendation": "Do not use this password. Choose a different one immediately."
                     }), 200
 
-        # Password is safe
         return jsonify({
             "status": "safe",
             "message": "Good news! This password has not been found in any known data breaches.",

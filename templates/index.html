@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <!-- Theme and Settings Header -->
     <div class="header">
         <div class="header-content">
             <h1 class="app-title">🔐 Password Security Pro</h1>
@@ -20,9 +19,7 @@
     </div>
 
     <div class="main-container">
-        <!-- Main Content Area -->
         <div class="content-wrapper">
-            <!-- Left Panel: Analyzer -->
             <div class="left-panel">
                 <div class="card">
                     <div class="card-header">
@@ -41,7 +38,6 @@
                         </div>
                     </div>
 
-                    <!-- Input Section -->
                     <div class="input-section">
                         <label for="password-input">Test Your Password</label>
                         <div class="input-wrapper">
@@ -49,21 +45,17 @@
                             <button id="toggle-visibility" class="toggle-btn" title="Show/Hide">👁</button>
                         </div>
 
-                        <!-- Strength Bar -->
                         <div class="strength-bar-container">
                             <div class="strength-bar-fill" id="strength-bar"></div>
                         </div>
 
-                        <!-- Quick Stats -->
                         <div class="quick-stats">
                             <div class="stat">Length: <span id="char-count">0</span></div>
                             <div class="stat">Entropy: <span id="entropy-score">0</span> bits</div>
                         </div>
                     </div>
 
-                    <!-- Results Section -->
                     <div class="results-section">
-                        <!-- Strength Result -->
                         <div class="result-item strength-result">
                             <strong>Overall Strength:</strong>
                             <div class="strength-display">
@@ -77,13 +69,11 @@
                             </div>
                         </div>
 
-                        <!-- Breach Check Result -->
                         <div class="result-item breach-result">
                             <strong>Breach Status:</strong>
                             <span id="breach-status" class="status-text">Not checked yet</span>
                         </div>
 
-                        <!-- Requirements Checklist -->
                         <div class="result-item checklist-item">
                             <strong>Requirements:</strong>
                             <div class="checklist">
@@ -95,7 +85,6 @@
                             </div>
                         </div>
 
-                        <!-- Pattern Analysis -->
                         <div class="result-item patterns-item">
                             <strong>Pattern Analysis:</strong>
                             <div class="patterns-list" id="patterns-list">
@@ -105,7 +94,6 @@
                             </div>
                         </div>
 
-                        <!-- Smart Tips -->
                         <div class="result-item tips-item">
                             <strong>💡 Smart Tips:</strong>
                             <div id="smart-tips" class="tips-container">
@@ -114,7 +102,6 @@
                         </div>
                     </div>
 
-                    <!-- Action Buttons -->
                     <div class="button-group">
                         <button id="check-breach-btn" class="btn btn-primary" disabled>🔍 Check for Breaches</button>
                         <button id="generate-btn" class="btn btn-secondary">⚡ Generate Password</button>
@@ -123,9 +110,7 @@
                 </div>
             </div>
 
-            <!-- Right Panel: Generator & History -->
             <div class="right-panel">
-                <!-- Password Generator -->
                 <div class="card">
                     <div class="card-header">
                         <h2>Password Generator</h2>
@@ -161,7 +146,6 @@
                     </div>
                 </div>
 
-                <!-- Password History -->
                 <div class="card">
                     <div class="card-header">
                         <h2>Recent Checks</h2>
@@ -177,7 +161,6 @@
         </div>
     </div>
 
-    <!-- Audio element for sound notifications -->
     <audio id="notification-sound" preload="auto">
         <source src="data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==" type="audio/wav">
     </audio>
